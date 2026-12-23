@@ -27,21 +27,19 @@ Test: `npm test`
 | DELETE | `/api/test-cases/:id` | Hapus test case                       |
 | GET    | `/api/stats`        | Statistik per status & priority         |
 
-## Deploy ke Vercel
+## Deploy ke Render
 
-`api/[...slug].ts` membungkus Express app menjadi satu serverless function —
-semua request `/api/*` diroute ke sana. `vercel.json` menjalankan
-`db:generate:prod` saat install agar Prisma client dibuat untuk Postgres.
+`render.yaml` mendefinisikan web service Node. Saat build: generate Prisma
+client Postgres (`schema.prod.prisma`), compile TypeScript, `prisma db push`
+(membuat tabel), lalu seed data contoh (dilewati jika tabel sudah berisi).
 
-1. Import repo ini di Vercel — framework preset **Other**.
-2. Tab **Storage** → create **Postgres (Neon)** → connect ke project
-   (env `DATABASE_URL` otomatis terisi).
-3. Deploy.
-4. Buat tabel production (sekali, dari lokal):
+1. Buat database Postgres gratis di https://console.neon.tech dan salin
+   connection string-nya.
+2. Dashboard Render → **New → Blueprint** → pilih repo ini.
+3. Isi `DATABASE_URL` dengan connection string Neon saat diminta → **Apply**.
+4. API tersedia di `https://<nama-service>.onrender.com/api/health`.
 
-   ```bash
-   DATABASE_URL="<url-dari-vercel>" npx prisma db push --schema prisma/schema.prod.prisma
-   npm run db:generate:prod
-   DATABASE_URL="<url>" npm run db:seed   # opsional
-   npm run db:generate                    # kembalikan client sqlite utk lokal
-   ```
+Catatan: plan free Render tidur setelah ±15 menit idle, request pertama
+setelahnya butuh waktu lebih lama.
+
+`api/[...slug].ts` dan `vercel.json` tetap ada sebagai alternatif deploy ke Vercel.

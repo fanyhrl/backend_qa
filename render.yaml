@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: backend-qa
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm run build:prod && npx prisma db push --schema prisma/schema.prod.prisma --skip-generate && npm run db:seed
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
