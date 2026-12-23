@@ -1,0 +1,23 @@
+// Schema untuk production (Vercel Postgres / Neon).
+// Dipakai oleh: npm run db:generate:prod  (dipanggil saat build di Vercel)
+// Lokal tetap memakai schema.prisma (sqlite).
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model TestCase {
+  id          String   @id @default(cuid())
+  title       String
+  description String   @default("")
+  priority    String   @default("MEDIUM")   // LOW | MEDIUM | HIGH | CRITICAL
+  status      String   @default("UNTESTED") // UNTESTED | PASSED | FAILED | BLOCKED
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
